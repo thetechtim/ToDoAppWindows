@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f5" />
+    <meta name="description" content="Deine Aufgaben, klar sortiert nach dem, was jetzt zählt." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>Klar — Deine Aufgaben, auf einen Blick</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#alle" aria-label="Klar Startseite">
+          <span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.2 4.2L19 6.8" /></svg></span>
+          <span class="brand-name">klar<span class="brand-dot">.</span></span>
+        </a>
+
+        <button class="sidebar-add" id="sidebar-add"><span class="plus">+</span> Aufgabe hinzufügen <kbd>N</kbd></button>
+
+        <div class="nav-label">ÜBERSICHT</div>
+        <nav class="main-nav" aria-label="Ansichten">
+          <button class="nav-item active" data-view="all"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Alle Aufgaben<span class="nav-count" id="count-all">0</span></button>
+          <button class="nav-item" data-view="completed"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M20 11.1V12a8 8 0 1 1-4.7-7.3"/><path d="m8.8 11.5 3.2 3.2L20 6.7"/></svg></span>Erledigt<span class="nav-count" id="count-done">0</span></button>
+        </nav>
+
+        <div class="nav-label priority-label">DEINE GRUPPEN</div>
+        <nav class="main-nav" aria-label="Nach Wichtigkeit sortieren">
+          <button class="nav-item group-nav" data-view="focus"><span class="group-dot focus-dot"></span>Jetzt wichtig<span class="nav-count" id="count-focus">0</span></button>
+          <button class="nav-item group-nav" data-view="next"><span class="group-dot next-dot"></span>Als Nächstes<span class="nav-count" id="count-next">0</span></button>
+          <button class="nav-item group-nav" data-view="later"><span class="group-dot later-dot"></span>Irgendwann<span class="nav-count" id="count-later">0</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note"><span class="note-sparkle">✳</span><p><strong>Eine Sache nach der anderen.</strong><br />Du musst nicht alles heute schaffen.</p></div>
+          <div class="profile"><div class="avatar">T</div><div class="profile-info"><strong>Mein Bereich</strong><span>Privat gespeichert</span></div><span class="profile-menu">···</span></div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Menü öffnen"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+          <div class="breadcrumb"><span>Mein Bereich</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Alle Aufgaben</strong></div>
+          <div class="top-actions">
+            <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Suchen" aria-label="Aufgaben durchsuchen" /><kbd>⌘ K</kbd></label>
+            <button class="icon-button install-button" id="install-button" aria-label="App installieren" title="App installieren" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></button>
+            <button class="user-avatar" aria-label="Mein Bereich">T</button>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <section class="task-column">
+            <div class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> DEIN PERSÖNLICHER ÜBERBLICK</div><h1 id="page-title">Alles im Blick<span class="title-period">.</span></h1><p class="page-subtitle" id="page-subtitle">Sortiere deinen Kopf. Der Rest kommt Schritt für Schritt.</p></div><div class="welcome-mark" aria-hidden="true"><span>✳</span></div></div>
+
+            <div class="list-toolbar"><div class="list-heading"><h2 id="list-title">Offene Aufgaben</h2><span class="heading-count" id="open-total">0</span></div><button class="sort-button" id="sort-button" title="Sortierung umkehren"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h13m-10 6h10M4 12l3 3 3-3"/></svg><span>Wichtigkeit</span><span class="sort-chevron">⌄</span></button></div>
+
+            <div id="task-list" class="task-list"></div>
+            <div id="empty-state" class="empty-state" hidden><div class="empty-art"><span class="empty-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.8"/></svg></span><i class="empty-spark">✳</i></div><h3 id="empty-title">Ein freier Kopf beginnt hier.</h3><p id="empty-copy">Schreib auf, was dich beschäftigt. Du entscheidest später, was zuerst kommt.</p><button class="primary-button" id="empty-add"><span>+</span> Erste Aufgabe notieren</button></div>
+
+            <button class="quick-add" id="quick-add"><span>+</span><span>Aufgabe hinzufügen</span><kbd>N</kbd></button>
+            <div class="bottom-hint"><span class="hint-key">↵</span> zum Speichern <span class="hint-separator">·</span> <span class="hint-key">N</span> neue Aufgabe</div>
+          </section>
+
+          <aside class="insights-column">
+            <div class="focus-card"><div class="focus-card-top"><span class="focus-card-icon"><svg viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg></span><span class="card-label">DEIN FOKUS</span></div><h3 id="focus-message">Du hast Raum<br />für das Wesentliche.</h3><p id="focus-copy">Wähle eine wichtige Aufgabe und bring sie in Ruhe zu Ende.</p><div class="focus-progress"><div class="progress-meta"><span>Dein Fortschritt</span><strong id="progress-label">0 von 0</strong></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div></div>
+
+            <div class="groups-card"><div class="card-header"><div><div class="card-kicker">GUT SORTIERT</div><h3>Deine Prioritäten</h3></div><span class="stack-icon">▤</span></div><button class="priority-row" data-open-group="focus"><span class="priority-name"><span class="group-dot focus-dot"></span>Jetzt wichtig</span><span class="priority-value" id="summary-focus">0</span><span class="priority-arrow">›</span></button><button class="priority-row" data-open-group="next"><span class="priority-name"><span class="group-dot next-dot"></span>Als Nächstes</span><span class="priority-value" id="summary-next">0</span><span class="priority-arrow">›</span></button><button class="priority-row" data-open-group="later"><span class="priority-name"><span class="group-dot later-dot"></span>Irgendwann</span><span class="priority-value" id="summary-later">0</span><span class="priority-arrow">›</span></button><div class="groups-foot"><span class="foot-check">✓</span> <span id="groups-foot-copy">Alles hat seinen Platz. Ganz ohne Druck.</span></div></div>
+
+            <div class="quote-card"><span class="quote-mark">“</span><p>Du musst nicht alles auf einmal tun. Nur das Nächste.</p><span class="quote-caption">EIN SCHRITT REICHT.</span><span class="quote-star">✳</span></div>
+            <div class="local-note"><span class="shield-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>Deine Aufgaben bleiben auf diesem Gerät.</div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="task-dialog" id="task-dialog">
+      <form method="dialog" id="task-form">
+        <div class="dialog-header"><div><div class="dialog-eyebrow"><span class="live-dot"></span> EIN GEDANKE WENIGER</div><h2 id="dialog-title">Neue Aufgabe</h2></div><button class="dialog-close" value="cancel" aria-label="Schließen">×</button></div>
+        <label class="field-label" for="task-input">Was möchtest du erledigen?</label><input id="task-input" class="task-input" maxlength="120" placeholder="Zum Beispiel: Mama anrufen" autocomplete="off" required />
+        <fieldset class="priority-picker"><legend>Wie wichtig ist es gerade?</legend><label class="priority-option selected"><input type="radio" name="priority" value="focus" checked /><span class="group-dot focus-dot"></span><span><strong>Jetzt wichtig</strong><small>Das hat gerade Vorrang</small></span><span class="radio-indicator"></span></label><label class="priority-option"><input type="radio" name="priority" value="next" /><span class="group-dot next-dot"></span><span><strong>Als Nächstes</strong><small>Kommt dran, wenn es passt</small></span><span class="radio-indicator"></span></label><label class="priority-option"><input type="radio" name="priority" value="later" /><span class="group-dot later-dot"></span><span><strong>Irgendwann</strong><small>Muss nicht gleich sein</small></span><span class="radio-indicator"></span></label></fieldset>
+        <div class="dialog-footer"><span class="private-hint"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> Nur für dich</span><button class="primary-button save-button" id="save-task" value="default"><span>Speichern</span><span class="save-arrow">↗</span></button></div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
