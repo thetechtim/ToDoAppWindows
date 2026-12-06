@@ -106,9 +106,17 @@ function renderTodo(todo) {
   return `<div class="task-row ${todo.completed ? "completed" : ""}" data-id="${escapeHTML(todo.id)}"><button class="check-button" data-action="complete" aria-label="${todo.completed ? "Als offen markieren" : "Als erledigt markieren"}"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button><span class="task-title" title="${escapeHTML(todo.title)}">${escapeHTML(todo.title)}</span><div class="row-actions"><select class="row-group-select" aria-label="Wichtigkeit ändern">${options}</select><button class="more-button" data-action="menu" aria-label="Weitere Aktionen">···</button></div></div>`;
 }
 
-function persist() {
-  state.saveQueue = state.saveQueue.catch(() => {}).then(() => todoRepository.save([...state.todos])).catch(() => showToast("JSON-Datei konnte nicht gespeichert werden."));
+function persist(successMessage) {
+  const saving = state.saveQueue.catch(() => {}).then(() => todoRepository.save([...state.todos]));
+  state.saveQueue = saving;
   render();
+  return saving.then(() => {
+    showToast(successMessage);
+    return true;
+  }, () => {
+    showToast("JSON-Datei konnte nicht gespeichert werden.");
+    return false;
+  });
 }
 
 function openDialog(todo = null) {
@@ -142,13 +150,11 @@ function toggleMenu(row, todo) {
     if (action === "edit") openDialog(todo);
     if (action === "complete" || action === "restore") {
       todo.completed = !todo.completed;
-      persist();
-      showToast(todo.completed ? "Aufgabe abgehakt." : "Aufgabe wieder geöffnet.");
+      persist(todo.completed ? "Aufgabe abgehakt und gespeichert." : "Aufgabe gespeichert und wieder geöffnet.");
     }
     if (action === "delete" && window.confirm(`„${todo.title}“ wirklich löschen?`)) {
       state.todos = state.todos.filter((item) => item.id !== todo.id);
-      persist();
-      showToast("Aufgabe gelöscht.");
+      persist("Aufgabe gelöscht und Änderung gespeichert.");
     }
     closeMenus();
   });
@@ -160,10 +166,11 @@ form.addEventListener("submit", (event) => {
   if (!title) { input.focus(); return; }
   const group = $("[name=" + '"priority"]:checked', form).value;
   const existing = state.todos.find((todo) => todo.id === state.editing);
-  if (existing) { existing.title = title; existing.group = group; showToast("Änderungen gespeichert."); }
-  else { state.todos.push({ id: crypto.randomUUID(), title, group, completed: false }); showToast("Aufgabe notiert."); }
+  const message = existing ? "Änderungen gespeichert." : "Aufgabe notiert und gespeichert.";
+  if (existing) { existing.title = title; existing.group = group; }
+  else state.todos.push({ id: crypto.randomUUID(), title, group, completed: false });
   dialog.close();
-  persist();
+  persist(message);
 });
 
 $("#sidebar-add").addEventListener("click", () => openDialog());
@@ -187,7 +194,7 @@ document.addEventListener("click", (event) => {
     if (todo) toggleMenu(row, todo);
   } else if (row && event.target.closest('[data-action="complete"]')) {
     const todo = state.todos.find((item) => item.id === row.dataset.id);
-    if (todo) { todo.completed = !todo.completed; persist(); showToast(todo.completed ? "Aufgabe abgehakt." : "Aufgabe wieder geöffnet."); }
+    if (todo) { todo.completed = !todo.completed; persist(todo.completed ? "Aufgabe abgehakt und gespeichert." : "Aufgabe gespeichert und wieder geöffnet."); }
   } else if (!event.target.closest(".task-menu")) closeMenus();
   if (row && event.target.closest(".task-title") && event.detail === 2) {
     const todo = state.todos.find((item) => item.id === row.dataset.id);
@@ -203,7 +210,7 @@ document.addEventListener("change", (event) => {
   if (!event.target.matches(".row-group-select")) return;
   const row = event.target.closest(".task-row");
   const todo = state.todos.find((item) => item.id === row?.dataset.id);
-  if (todo) { todo.group = event.target.value; persist(); showToast("Gruppe geändert."); }
+  if (todo) { todo.group = event.target.value; persist("Gruppe geändert und gespeichert."); }
   event.stopPropagation();
 });
 
