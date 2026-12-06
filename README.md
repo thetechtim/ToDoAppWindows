@@ -1,6 +1,6 @@
 # Klar
 
-Klar ist eine kleine Aufgaben-App für Windows mit drei frei wählbaren Wichtigkeitsgruppen. Sie speichert Aufgaben lokal im Browser, kann offline laufen und lässt sich als eigenes App-Fenster installieren.
+Klar ist eine kleine Aufgaben-App für Windows mit drei Wichtigkeitsgruppen. Sie speichert Aufgaben als einfache JSON-Datei und lässt sich als eigenes App-Fenster installieren.
 
 ## Starten
 
@@ -18,8 +18,9 @@ npm start
 - Aufgaben in „Jetzt wichtig“, „Als Nächstes“ und „Irgendwann“ gruppieren
 - Gruppen in der Übersicht bündeln oder gezielt nach Gruppe filtern
 - Aufgaben suchen und erledigte Aufgaben ansehen
-- Lokale Speicherung und Offline-Start nach dem ersten Laden
+- Aufgaben direkt in `data/todos.json` speichern
+- Die JSON-Datei kann einfach kopiert oder gesichert werden
 
 ## Daten und nächste Plattformen
 
-Die Oberfläche speichert Aufgaben über einen kleinen `todoRepository`-Vertrag in `app.js`; so kann der lokale Speicher später durch IndexedDB oder einen synchronisierten Dienst ersetzt werden. Die Daten bleiben im Browserprofil dieses Geräts. Eine geräteübergreifende Synchronisierung ist in dieser ersten Version noch nicht eingerichtet.
+Der Node-Server liest und schreibt `data/todos.json`. Die Oberfläche greift über einen kleinen `todoRepository`-Vertrag in `app.js` darauf zu; so kann die lokale Datei später durch IndexedDB oder einen synchronisierten Dienst ersetzt werden. Die Daten bleiben auf diesem Gerät. Eine geräteübergreifende Synchronisierung ist in dieser ersten Version noch nicht eingerichtet. Der Server muss laufen, solange du Klar verwendest.

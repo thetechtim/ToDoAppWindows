@@ -3,21 +3,34 @@ const GROUPS = [
   { id: "next", label: "Als Nächstes", dot: "next-dot" },
   { id: "later", label: "Irgendwann", dot: "later-dot" },
 ];
-const STORAGE_KEY = "klar.todos.v1";
+const LEGACY_STORAGE_KEY = "klar.todos.v1";
 
-// Repository boundary: the UI talks to this small contract, so IndexedDB or a
-// synchronized API can replace localStorage without changing the app views.
+// Repository boundary: the UI can later switch to IndexedDB or a synchronized
+// service without changing the app views.
 const todoRepository = {
   async list() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-      return Array.isArray(saved) ? saved.filter((todo) => todo && typeof todo.id === "string" && typeof todo.title === "string" && GROUPS.some((group) => group.id === todo.group)) : [];
-    } catch { return []; }
+    const response = await fetch("/api/todos", { cache: "no-store" });
+    if (!response.ok) throw new Error("Aufgaben konnten nicht geladen werden.");
+    const saved = await response.json();
+    const todos = Array.isArray(saved.todos) ? saved.todos : [];
+    if (todos.length === 0) {
+      try {
+        const previous = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) ?? "[]");
+        if (Array.isArray(previous) && previous.length) {
+          const migrated = previous.filter((todo) => todo && typeof todo.id === "string" && typeof todo.title === "string" && GROUPS.some((group) => group.id === todo.group)).map((todo) => ({ id: todo.id, title: todo.title.slice(0, 120), group: todo.group, completed: Boolean(todo.completed) }));
+          if (migrated.length) { await this.save(migrated); localStorage.removeItem(LEGACY_STORAGE_KEY); return migrated; }
+        }
+      } catch { /* No legacy data to migrate. */ }
+    }
+    return todos;
   },
-  async save(todos) { localStorage.setItem(STORAGE_KEY, JSON.stringify(todos)); },
+  async save(todos) {
+    const response = await fetch("/api/todos", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: 1, todos }) });
+    if (!response.ok) throw new Error("Aufgaben konnten nicht gespeichert werden.");
+  },
 };
 
-const state = { todos: [], view: "all", query: "", reverse: false, editing: null, toastTimer: null, installPrompt: null };
+const state = { todos: [], view: "all", query: "", reverse: false, editing: null, toastTimer: null, installPrompt: null, saveQueue: Promise.resolve() };
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const list = $("#task-list");
@@ -107,7 +120,7 @@ function renderTodo(todo) {
 }
 
 function persist() {
-  todoRepository.save(state.todos).catch(() => showToast("Speichern war nicht möglich."));
+  state.saveQueue = state.saveQueue.catch(() => {}).then(() => todoRepository.save([...state.todos])).catch(() => showToast("JSON-Datei konnte nicht gespeichert werden."));
   render();
 }
 
@@ -229,6 +242,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
   $("#install-button").hidden = false;
 });
 
-state.todos = await todoRepository.list();
+try { state.todos = await todoRepository.list(); }
+catch { showToast("JSON-Datei nicht erreichbar. Starte Klar erneut mit npm start."); }
 render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
