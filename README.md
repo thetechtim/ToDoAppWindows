@@ -23,4 +23,4 @@ npm start
 
 ## Daten und nächste Plattformen
 
-Der Node-Server liest und schreibt `data/todos.json`. Die Oberfläche greift über einen kleinen `todoRepository`-Vertrag in `app.js` darauf zu; so kann die lokale Datei später durch IndexedDB oder einen synchronisierten Dienst ersetzt werden. Die Daten bleiben auf diesem Gerät. Eine geräteübergreifende Synchronisierung ist in dieser ersten Version noch nicht eingerichtet. Der Server muss laufen, solange du Klar verwendest.
+Der Node-Server liest und schreibt `data/todos.json`; die App verwendet keinen Browser-Speicher. Die Oberfläche greift über einen kleinen `todoRepository`-Vertrag in `app.js` auf die Datei zu, damit später eine plattformübergreifende Dateiablage oder Synchronisierung ergänzt werden kann. Die Daten bleiben auf diesem Gerät. Eine geräteübergreifende Synchronisierung ist in dieser Version noch nicht eingerichtet. Der Server muss laufen, solange du Klar verwendest.
